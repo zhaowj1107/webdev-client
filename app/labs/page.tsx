@@ -25,7 +25,7 @@ export default function Labs() {
         </li>
         <li>
           <Link href="/labs/lab4" id="wd-lab4-link">
-            Lab 4
+            Lab 4: Events, State, and Stores
           </Link>
         </li>
         <li>
