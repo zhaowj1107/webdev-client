@@ -1,45 +1,107 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import axios from "axios";
 import CourseCard from "./CourseCard";
+import * as client from "../courses/client";
 import {
   emptyCourse,
   useCoursesStore,
   type Course,
 } from "../store/coursesStore";
-import { useEnrollmentsStore } from "../store/enrollmentsStore";
 import { useAccountContext } from "../account/AccountContext";
 
-const field =
-  "block w-full rounded border border-neutral-300 px-3 py-1.5";
+const field = "block w-full rounded border border-neutral-300 px-3 py-1.5";
 
 export default function Dashboard() {
   const courses = useCoursesStore((state) => state.courses);
+  const setCourses = useCoursesStore((state) => state.setCourses);
   const addCourse = useCoursesStore((state) => state.addCourse);
+  const deleteCourse = useCoursesStore((state) => state.deleteCourse);
   const updateCourse = useCoursesStore((state) => state.updateCourse);
-  const enrollments = useEnrollmentsStore((state) => state.enrollments);
-  const enroll = useEnrollmentsStore((state) => state.enroll);
-  const unenroll = useEnrollmentsStore((state) => state.unenroll);
   const { currentUser } = useAccountContext();
   const [course, setCourse] = useState<Course>(emptyCourse);
+  const [myCourseIds, setMyCourseIds] = useState<string[]>([]);
   const [showAll, setShowAll] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const isEnrolled = (courseId: string) =>
-    !!currentUser &&
-    enrollments.some(
-      (e) => e.user === currentUser._id && e.course === courseId,
+  // All courses come from GET /api/courses; the signed-in user's courses
+  // from GET /api/users/current/courses (§5.4.5.1).
+  useEffect(() => {
+    const load = async () => {
+      try {
+        setCourses(await client.fetchAllCourses());
+        if (currentUser) {
+          const mine = await client.findMyCourses();
+          setMyCourseIds(mine.map((c) => c._id));
+        } else {
+          setMyCourseIds([]);
+        }
+        setError(null);
+      } catch {
+        setError("Unable to reach the Kambaz server.");
+      }
+    };
+    load();
+  }, [currentUser, setCourses]);
+
+  const report = (e: unknown) =>
+    setError(
+      axios.isAxiosError(e) && e.response?.status === 401
+        ? "Sign in to add courses."
+        : "Request failed. Is the server running?",
     );
-  // Signed out: show every course. Signed in: only enrolled courses,
-  // unless the Enrollments toggle is on.
+
+  const onAddCourse = async () => {
+    try {
+      const { _id, ...rest } = course;
+      void _id;
+      const created = await client.createCourse(rest);
+      addCourse(created);
+      setMyCourseIds([...myCourseIds, created._id]);
+      setError(null);
+    } catch (e) {
+      report(e);
+    }
+  };
+  const onUpdateCourse = async () => {
+    try {
+      const saved = await client.updateCourse(course);
+      updateCourse(saved);
+      setError(null);
+    } catch (e) {
+      report(e);
+    }
+  };
+  const onDeleteCourse = async (courseId: string) => {
+    try {
+      await client.deleteCourse(courseId);
+      deleteCourse(courseId);
+      setMyCourseIds(myCourseIds.filter((id) => id !== courseId));
+    } catch (e) {
+      report(e);
+    }
+  };
+  const onToggleEnroll = async (courseId: string) => {
+    try {
+      if (myCourseIds.includes(courseId)) {
+        await client.unenrollFromCourse(courseId);
+        setMyCourseIds(myCourseIds.filter((id) => id !== courseId));
+      } else {
+        await client.enrollIntoCourse(courseId);
+        setMyCourseIds([...myCourseIds, courseId]);
+      }
+    } catch (e) {
+      report(e);
+    }
+  };
+
+  // Signed out: every course. Signed in: enrolled courses, or all of them
+  // with the Enrollments toggle on.
   const visibleCourses =
     currentUser && !showAll
-      ? courses.filter((c) => isEnrolled(c._id))
+      ? courses.filter((c) => myCourseIds.includes(c._id))
       : courses;
-
-  const add = () => {
-    const created = addCourse(course);
-    if (currentUser) enroll(currentUser._id, created._id);
-  };
 
   return (
     <div id="wd-dashboard">
@@ -57,13 +119,18 @@ export default function Dashboard() {
         )}
       </h1>
       <hr />
+      {error && (
+        <p id="wd-dashboard-error" className="mt-2 rounded bg-red-100 px-3 py-2 text-red-800">
+          {error}
+        </p>
+      )}
       <h5 className="mt-3 flex flex-wrap items-center gap-2 text-lg font-semibold">
         New Course
         <button
           type="button"
           className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
           id="wd-add-new-course-click"
-          onClick={add}
+          onClick={onAddCourse}
         >
           Add
         </button>
@@ -71,7 +138,7 @@ export default function Dashboard() {
           type="button"
           className="rounded bg-yellow-400 px-3 py-1.5 text-sm font-medium"
           id="wd-update-course-click"
-          onClick={() => updateCourse(course)}
+          onClick={onUpdateCourse}
         >
           Update
         </button>
@@ -132,15 +199,9 @@ export default function Dashboard() {
             key={c._id}
             course={c}
             onEdit={() => setCourse(c)}
-            enrolled={currentUser ? isEnrolled(c._id) : undefined}
-            onToggleEnroll={
-              currentUser
-                ? () =>
-                    isEnrolled(c._id)
-                      ? unenroll(currentUser._id, c._id)
-                      : enroll(currentUser._id, c._id)
-                : undefined
-            }
+            onDelete={() => onDeleteCourse(c._id)}
+            enrolled={currentUser ? myCourseIds.includes(c._id) : undefined}
+            onToggleEnroll={currentUser ? () => onToggleEnroll(c._id) : undefined}
           />
         ))}
       </div>

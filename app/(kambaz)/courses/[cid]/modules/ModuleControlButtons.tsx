@@ -2,25 +2,24 @@ import { FaPencilAlt, FaTrash } from "react-icons/fa";
 import { BsPlus } from "react-icons/bs";
 import { IoEllipsisVertical } from "react-icons/io5";
 import GreenCheckmark from "./GreenCheckmark";
-import { useModulesStore } from "../../../store/modulesStore";
 
 export default function ModuleControlButtons({
-  moduleId,
+  onEdit,
+  onDelete,
 }: {
-  moduleId: string;
+  onEdit: () => void;
+  onDelete: () => void;
 }) {
-  const deleteModule = useModulesStore((state) => state.deleteModule);
-  const editModule = useModulesStore((state) => state.editModule);
   return (
     <div className="flex items-center gap-2">
       <FaPencilAlt
         className="wd-edit-module cursor-pointer text-blue-600"
-        onClick={() => editModule(moduleId)}
+        onClick={onEdit}
         title="Edit module"
       />
       <FaTrash
         className="wd-delete-module cursor-pointer text-red-600"
-        onClick={() => deleteModule(moduleId)}
+        onClick={onDelete}
         title="Delete module"
       />
       <GreenCheckmark />

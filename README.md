@@ -1,4 +1,4 @@
-# CS5610 — Kambaz (A1 – A4)
+# CS5610 — Kambaz (A1 – A5)
 
 Weijian Zhao
 
@@ -6,11 +6,14 @@ Weijian Zhao
 - **A2** (branch `a2`): Lab 2 CSS, React Icons, and Tailwind samples, plus the Kambaz screens restyled with Tailwind and flex layouts (Chapter 2).
 - **A3** (branch `a3`): Lab 3 JavaScript and component samples, plus Kambaz driven by the JSON files in `app/(kambaz)/database` (Chapter 3).
 - **A4** (branch `a4`): Lab 4 events, state, React Context, Zustand, and Redux samples, plus a stateful Kambaz (Zustand stores + account context) (Chapter 4).
+- **A5** (branch `a5`): Lab 5 HTTP/REST samples against the Node server, Next.js route handlers, and Kambaz reading and writing through the server API (Chapter 5). Server repo: [webdev-server](https://github.com/zhaowj1107/webdev-server).
 
 ## Running
 
 ```bash
 npm install
+# .env.development (git-ignored): NEXT_PUBLIC_HTTP_SERVER=http://localhost:4000
+# start ../webdev-server first: npm run dev (port 4000)
 npm run dev      # http://localhost:3000
 npm run build    # production build (make sure it passes before submitting)
 ```
@@ -33,7 +36,9 @@ npm run build    # production build (make sure it passes before submitting)
 | `/labs/lab4/url-encoding/query-params?a=5&b=10` | Sum from query parameters |
 | `/labs/lab4/url-encoding/path-params/[a]/[b]` | Sum from path parameters, e.g. `/labs/lab4/url-encoding/path-params/7/8` → 15 |
 | `/labs/lab4/hooks` | Custom hooks: useWindowSize, useToggle, useLocalStorage, useProfileForm |
-| `/labs/lab5` | Placeholder page |
+| `/labs/lab5` | Lab 5: environment variable, path/query parameters, remote objects and arrays (links to the Node server), axios on click/on load, async objects and todos CRUD, Next.js route handlers |
+| `/api/lab5/hello` | Next.js route handler → `{ "message": "Hello from Lab 5 API!" }` |
+| `/api/lab5/calculator?a=10&b=5&operation=add` | Next.js route handler → `{ a, b, operation, result }` (add/subtract/multiply/divide) |
 | `/account/signin`, `/signup`, `/profile` | Account screens, with Account Navigation on the left |
 | `/dashboard` | Course form (name, number, start date, description; Add / Update) above the course cards (Edit / Delete; Enroll / Unenroll when signed in) |
 | `/courses/[cid]/home` | Modules + Course Status |
@@ -67,3 +72,12 @@ npm run build    # production build (make sure it passes before submitting)
 - Signed out: Account Navigation shows only Signin / Signup, `/account/profile` redirects to Sign in, and the Dashboard shows all courses. Signed in: Profile only, and the Dashboard shows enrolled courses (toggle **Enrollments** to see all and enroll/unenroll).
 - Test account: `iron_man` / `stark123` (any user in `users.json` works).
 - The course-navigation icon (☰) next to the breadcrumb toggles Course Navigation.
+
+## Server notes (A5)
+
+- Data now comes from the Node server ([webdev-server](https://github.com/zhaowj1107/webdev-server)) through axios clients: `app/(kambaz)/account/client.ts` (users/session) and `app/(kambaz)/courses/client.ts` (courses, enrollments, modules, assignments). The Zustand stores only cache what was fetched.
+- `NEXT_PUBLIC_HTTP_SERVER` is the server origin. Locally it is in `.env.development`; on Vercel set it under Project → Settings → Environment Variables (no trailing slash) and redeploy. `next build` does not read `.env.development`.
+- `Session.tsx` calls `GET /api/users/profile` on load, so a signed-in user survives a refresh (cookie `connect.sid`, sent with `withCredentials`).
+- Signed out the Dashboard shows all courses (`GET /api/courses`); signed in it shows `GET /api/users/current/courses`, and **Enrollments** lists all courses with Enroll / Unenroll.
+- The People table still reads the local JSON (optional §5.4.9).
+- The server keeps data in memory, so it resets whenever Render restarts or sleeps.

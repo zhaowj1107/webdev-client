@@ -8,12 +8,18 @@ import {
 
 export default function Module({
   module,
+  onSave,
+  onDelete,
   children,
 }: {
   module: CourseModule;
+  onSave: (module: CourseModule) => void;
+  onDelete: (moduleId: string) => void;
   children?: ReactNode;
 }) {
+  // Typing only changes the store; Enter / blur saves to the server
   const updateModule = useModulesStore((state) => state.updateModule);
+  const editModule = useModulesStore((state) => state.editModule);
   return (
     <li className="wd-module mb-5 overflow-hidden border border-neutral-400 p-0 text-xl">
       <div className="wd-title flex items-center justify-between gap-2 bg-neutral-200 p-3 ps-2">
@@ -27,13 +33,16 @@ export default function Module({
               value={module.name}
               onChange={(e) => updateModule({ ...module, name: e.target.value })}
               onKeyDown={(e) => {
-                if (e.key === "Enter") updateModule({ ...module, editing: false });
+                if (e.key === "Enter") onSave({ ...module, editing: false });
               }}
-              onBlur={() => updateModule({ ...module, editing: false })}
+              onBlur={() => onSave({ ...module, editing: false })}
             />
           )}
         </span>
-        <ModuleControlButtons moduleId={module._id} />
+        <ModuleControlButtons
+          onEdit={() => editModule(module._id)}
+          onDelete={() => onDelete(module._id)}
+        />
       </div>
       <ul className="wd-lessons m-0 list-none p-0">{children}</ul>
     </li>

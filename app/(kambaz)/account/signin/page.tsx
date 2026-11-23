@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import * as db from "../../database";
+import axios from "axios";
+import * as client from "../client";
 import { useAccountContext } from "../AccountContext";
 
 const field = "mb-2 w-full rounded border border-neutral-300 px-3 py-2";
@@ -17,18 +18,19 @@ export default function Signin() {
   const { setCurrentUser } = useAccountContext();
   const router = useRouter();
 
-  const signin = () => {
-    const user = db.users.find(
-      (u) =>
-        u.username === credentials.username &&
-        u.password === credentials.password,
-    );
-    if (!user) {
-      setError("Invalid username or password.");
-      return;
+  const signin = async () => {
+    try {
+      const user = await client.signin(credentials);
+      if (!user) return;
+      setCurrentUser(user);
+      router.push("/dashboard");
+    } catch (e) {
+      setError(
+        axios.isAxiosError(e)
+          ? (e.response?.data?.message ?? e.message)
+          : "Unable to sign in.",
+      );
     }
-    setCurrentUser(user);
-    router.push("/dashboard");
   };
 
   return (

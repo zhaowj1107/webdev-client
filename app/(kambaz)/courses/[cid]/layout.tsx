@@ -1,10 +1,11 @@
 "use client";
 
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { FaAlignJustify } from "react-icons/fa6";
 import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
+import * as client from "../client";
 import { useCoursesStore } from "../../store/coursesStore";
 
 export default function CoursesLayout({
@@ -15,8 +16,16 @@ export default function CoursesLayout({
   const { cid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
   const courses = useCoursesStore((state) => state.courses);
+  const setCourses = useCoursesStore((state) => state.setCourses);
   const course = courses.find((c) => c._id === courseId);
   const [showCourseNav, setShowCourseNav] = useState(true);
+
+  // Opening a course URL directly: the store is still empty, so load it
+  useEffect(() => {
+    if (courses.length === 0) {
+      client.fetchAllCourses().then(setCourses).catch(() => {});
+    }
+  }, [courses.length, setCourses]);
 
   return (
     <div id="wd-courses">

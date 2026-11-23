@@ -10,7 +10,9 @@ const LINKS = [
   { href: "/labs/lab5", id: "wd-toc-lab5-link", label: "Lab 5", match: (p: string) => p.includes("/lab5") },
   { href: "/book/ch1", id: "wd-toc-book-link", label: "Chapter 1", match: () => false },
   { href: "/", id: "wd-kambaz-link", label: "Kambaz", match: () => false },
-  { href: "https://kambaz.dev/book/ch4", id: "wd-book-ch4-link", label: "Book Ch4", match: () => false },
+  { href: "https://kambaz.dev/book/ch5", id: "wd-book-ch5-link", label: "Book Ch5", match: () => false },
+  { href: "https://github.com/zhaowj1107/webdev-server", id: "wd-toc-server-github", label: "Server repo", match: () => false },
+  { href: process.env.NEXT_PUBLIC_HTTP_SERVER ?? "#", id: "wd-toc-server-link", label: "Node server", match: () => false },
 ] as const;
 const activeStyle = {
   backgroundColor: "#2563eb",
