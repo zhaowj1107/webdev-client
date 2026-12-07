@@ -5,10 +5,13 @@ import { useParams } from "next/navigation";
 import { FaPlus, FaSearch } from "react-icons/fa";
 import AssignmentItem from "./AssignmentItem";
 import * as client from "../../client";
+import { useAccountContext } from "../../../account/AccountContext";
+import { isFaculty } from "../../../account/roles";
 import { useAssignmentsStore } from "../../../store/assignmentsStore";
 export default function Assignments() {
   const { cid } = useParams();
   const courseId = String(cid);
+  const faculty = isFaculty(useAccountContext().currentUser);
   const all = useAssignmentsStore((state) => state.assignments);
   const setAssignments = useAssignmentsStore((state) => state.setAssignments);
   const deleteAssignment = useAssignmentsStore((state) => state.deleteAssignment);
@@ -42,6 +45,7 @@ export default function Assignments() {
           >
             <FaPlus /> Group
           </button>
+          {faculty && (
           <Link
             id="wd-add-assignment"
             href={`/courses/${courseId}/assignments/new`}
@@ -49,6 +53,7 @@ export default function Assignments() {
           >
             <FaPlus /> Assignment
           </Link>
+          )}
         </div>
       </div>
       <h3
@@ -71,7 +76,7 @@ export default function Assignments() {
             aid={assignment._id}
             title={assignment.title}
             details={`Multiple Modules | Not available until ${assignment.available} | Due ${assignment.due} | ${assignment.points} pts`}
-            onDelete={() => onDeleteAssignment(assignment._id)}
+            onDelete={faculty ? () => onDeleteAssignment(assignment._id) : undefined}
           />
         ))}
       </ul>

@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import * as client from "../../../client";
+import { useAccountContext } from "../../../../account/AccountContext";
+import { isFaculty } from "../../../../account/roles";
 import {
   emptyAssignment,
   useAssignmentsStore,
@@ -14,6 +16,7 @@ export default function AssignmentEditor() {
   const { cid, aid } = useParams();
   const courseId = String(cid);
   const assignmentId = String(aid);
+  const faculty = isFaculty(useAccountContext().currentUser);
   const router = useRouter();
   const assignments = useAssignmentsStore((state) => state.assignments);
   const addAssignment = useAssignmentsStore((state) => state.addAssignment);
@@ -39,6 +42,7 @@ export default function AssignmentEditor() {
   };
   return (
     <div id="wd-assignments-editor" className="max-w-3xl">
+      <fieldset disabled={!faculty} className="m-0 border-0 p-0">
       <label htmlFor="wd-name" className="mb-1 block">
         Assignment Name
       </label>
@@ -180,6 +184,7 @@ export default function AssignmentEditor() {
         </div>
       </div>
 
+      </fieldset>
       <hr className="mb-4 border-neutral-300" />
       <div className="flex justify-end gap-2">
         <Link
@@ -189,6 +194,7 @@ export default function AssignmentEditor() {
         >
           Cancel
         </Link>
+        {faculty && (
         <button
           type="button"
           onClick={save}
@@ -197,6 +203,7 @@ export default function AssignmentEditor() {
         >
           Save
         </button>
+        )}
       </div>
     </div>
   );

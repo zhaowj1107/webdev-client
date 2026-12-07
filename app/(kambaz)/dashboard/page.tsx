@@ -10,6 +10,7 @@ import {
   type Course,
 } from "../store/coursesStore";
 import { useAccountContext } from "../account/AccountContext";
+import { isFaculty } from "../account/roles";
 
 const field = "block w-full rounded border border-neutral-300 px-3 py-1.5";
 
@@ -20,6 +21,7 @@ export default function Dashboard() {
   const deleteCourse = useCoursesStore((state) => state.deleteCourse);
   const updateCourse = useCoursesStore((state) => state.updateCourse);
   const { currentUser } = useAccountContext();
+  const faculty = isFaculty(currentUser);
   const [course, setCourse] = useState<Course>(emptyCourse);
   const [myCourseIds, setMyCourseIds] = useState<string[]>([]);
   const [showAll, setShowAll] = useState(false);
@@ -48,7 +50,7 @@ export default function Dashboard() {
   const report = (e: unknown) =>
     setError(
       axios.isAxiosError(e) && e.response?.status === 401
-        ? "Sign in to add courses."
+        ? "Sign in as faculty to change courses."
         : "Request failed. Is the server running?",
     );
 
@@ -107,7 +109,7 @@ export default function Dashboard() {
     <div id="wd-dashboard">
       <h1 id="wd-dashboard-title" className="flex items-center justify-between">
         Dashboard
-        {currentUser && (
+        {currentUser && !faculty && (
           <button
             type="button"
             id="wd-enrollments-toggle"
@@ -124,6 +126,8 @@ export default function Dashboard() {
           {error}
         </p>
       )}
+      {faculty && (
+      <>
       <h5 className="mt-3 flex flex-wrap items-center gap-2 text-lg font-semibold">
         New Course
         <button
@@ -185,6 +189,13 @@ export default function Dashboard() {
           />
         </label>
       </div>
+      </>
+      )}
+      {currentUser && !faculty && visibleCourses.length === 0 && !showAll && (
+        <p id="wd-dashboard-empty" className="mt-3 rounded bg-neutral-100 px-3 py-3">
+          You are not enrolled in any course yet. Click <b>Enrollments</b> to browse all courses and enroll.
+        </p>
+      )}
       <hr />
       <h2 id="wd-dashboard-published">
         Published Courses ({visibleCourses.length})
@@ -198,10 +209,11 @@ export default function Dashboard() {
           <CourseCard
             key={c._id}
             course={c}
+            canEdit={faculty}
             onEdit={() => setCourse(c)}
             onDelete={() => onDeleteCourse(c._id)}
             enrolled={currentUser ? myCourseIds.includes(c._id) : undefined}
-            onToggleEnroll={currentUser ? () => onToggleEnroll(c._id) : undefined}
+            onToggleEnroll={currentUser && !faculty ? () => onToggleEnroll(c._id) : undefined}
           />
         ))}
       </div>

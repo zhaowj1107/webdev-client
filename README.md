@@ -1,4 +1,4 @@
-# CS5610 — Kambaz (A1 – A6)
+# CS5610 — Kambaz (A1 – A6 + Final Project)
 
 Weijian Zhao
 
@@ -90,3 +90,20 @@ npm run build    # production build (make sure it passes before submitting)
 - Lab 6 talks to `/lab6/status` and `/lab6/todos` on the server.
 - Admin account: `nick_fury` / `fury123` (role ADMIN) shows **Users** in Account Navigation.
 - On Vercel, give the `ch6` branch its own Preview value of `NEXT_PUBLIC_HTTP_SERVER` (the new Render server) so the `a5` deployment keeps pointing at the A5 server.
+
+## Final project: Kambaz Quizzes (branch `project`)
+
+Landing page `/` → **Team & repositories** (`/team`): team names and sections, links to this repo and to [webdev-server](https://github.com/zhaowj1107/webdev-server/tree/project).
+
+| URL | Who | Content |
+| --- | --- | --- |
+| `/courses/[cid]/quizzes` | all | Quiz list: availability (Closed / Available / Not available until …), due date, points, number of questions, student's last score. Faculty: **+ Quiz**, publish toggle (🚫 / ✅), context menu (Edit, Delete, Publish/Unpublish, Sort, Copy to course). Students only see published quizzes. |
+| `/courses/[cid]/quizzes/[qid]` | all | Faculty: summary of every quiz property, **Preview** and **Edit**. Students: info, last score, **Start the Quiz** (disabled when closed, not yet available, or out of attempts). |
+| `…/[qid]/edit` | faculty | Tabs **Details** (title, WYSIWYG instructions, type, points = sum of questions, group, shuffle, time limit, attempts, show correct answers, access code, one question at a time, webcam, lock questions, due / available / until) and **Questions** (multiple choice, true/false, fill in the blank, each with WYSIWYG question text). Cancel / Save / Save & Publish. |
+| `…/[qid]/preview` | faculty | Take the quiz as a student; graded by the server, not stored; **Keep Editing This Quiz**. |
+| `…/[qid]/take` | student | Access code prompt, timer (auto-submit), one question at a time, lock after answering, shuffled choices. |
+| `…/[qid]/results` | student | Last attempt: answers, score, green ✓ / red ✗ per question, correct answers per the quiz setting, attempt history, **Take Again** while attempts remain. |
+
+Roles: sign up as Student or Faculty (dropdown). Faculty (also TA / ADMIN) edit courses, modules, assignments, and quizzes; students see read-only screens, enroll from **Enrollments** on the Dashboard, and take quizzes. The server enforces the same rules (403 for students, answers stripped from quizzes sent to students, attempts / dates / access code checked on submit).
+
+Test accounts: faculty `bruce_banner` / `banner123`, students `iron_man` / `stark123`, `dark_knight` / `wayne123`.

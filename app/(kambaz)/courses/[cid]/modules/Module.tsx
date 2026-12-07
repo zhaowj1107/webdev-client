@@ -10,11 +10,13 @@ export default function Module({
   module,
   onSave,
   onDelete,
+  canEdit,
   children,
 }: {
   module: CourseModule;
   onSave: (module: CourseModule) => void;
   onDelete: (moduleId: string) => void;
+  canEdit: boolean;
   children?: ReactNode;
 }) {
   // Typing only changes the store; Enter / blur saves to the server
@@ -39,10 +41,12 @@ export default function Module({
             />
           )}
         </span>
-        <ModuleControlButtons
-          onEdit={() => editModule(module._id)}
-          onDelete={() => onDelete(module._id)}
-        />
+        {canEdit && (
+          <ModuleControlButtons
+            onEdit={() => editModule(module._id)}
+            onDelete={() => onDelete(module._id)}
+          />
+        )}
       </div>
       <ul className="wd-lessons m-0 list-none p-0">{children}</ul>
     </li>

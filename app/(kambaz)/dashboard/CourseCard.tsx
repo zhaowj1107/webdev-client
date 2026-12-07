@@ -4,12 +4,14 @@ import type { Course } from "../store/coursesStore";
 
 export default function CourseCard({
   course,
+  canEdit,
   onEdit,
   onDelete,
   enrolled,
   onToggleEnroll,
 }: {
   course: Course;
+  canEdit: boolean;
   onEdit: () => void;
   onDelete: () => void;
   enrolled?: boolean;
@@ -45,6 +47,8 @@ export default function CourseCard({
             >
               Go
             </button>
+            {canEdit && (
+            <>
             <button
               type="button"
               id="wd-edit-course-click"
@@ -67,6 +71,8 @@ export default function CourseCard({
             >
               Delete
             </button>
+            </>
+            )}
             {onToggleEnroll && (
               <button
                 type="button"
