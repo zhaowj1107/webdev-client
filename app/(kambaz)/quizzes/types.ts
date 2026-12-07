@@ -71,7 +71,6 @@ export type AttemptInfo = {
   maxAttempts: number;
   availability: "AVAILABLE" | "CLOSED" | "NOT_YET";
   lastAttempt: Attempt | null;
-  history: { attempt: number; score: number; totalPoints: number; submittedAt: string }[];
   showCorrectAnswers: boolean;
   quiz: Quiz;
 };

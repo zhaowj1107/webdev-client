@@ -87,7 +87,7 @@ export default function QuizDetails() {
           <Row label="Shuffle Answers" value={yesNo(quiz.shuffleAnswers)} />
           <Row label="Time Limit" value={quiz.timeLimit > 0 ? `${quiz.timeLimit} Minutes` : "No time limit"} />
           <Row label="Multiple Attempts" value={yesNo(quiz.multipleAttempts)} />
-          {quiz.multipleAttempts && <Row label="How Many Attempts" value={quiz.howManyAttempts} />}
+          <Row label="How Many Attempts" value={maxAttempts(quiz)} />
           <Row label="Show Correct Answers" value={SHOW_CORRECT_ANSWERS[quiz.showCorrectAnswers]} />
           <Row label="Access Code" value={quiz.accessCode || "None"} />
           <Row label="One Question at a Time" value={yesNo(quiz.oneQuestionAtATime)} />

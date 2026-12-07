@@ -48,18 +48,6 @@ export default function QuizResults() {
             totalPoints={last.totalPoints}
             showCorrectAnswers={info.showCorrectAnswers}
           />
-          {info.history.length > 1 && (
-            <div className="mb-4">
-              <h4 className="mb-1 font-semibold">Attempt history</h4>
-              <ul className="m-0 list-none p-0 text-sm">
-                {info.history.map((h) => (
-                  <li key={h.attempt}>
-                    Attempt {h.attempt}: {h.score} / {h.totalPoints} ({formatDate(h.submittedAt)})
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
           <div className="flex gap-2">
             <Link
               href={`/courses/${courseId}/quizzes`}

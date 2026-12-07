@@ -81,7 +81,7 @@ export default function QuizPreview() {
           href={`${base}/edit?tab=questions`}
           className="inline-flex items-center gap-2 rounded border border-neutral-300 bg-neutral-100 px-4 py-1.5 text-neutral-900 no-underline"
         >
-          <FaPencilAlt /> Keep Editing This Quiz
+          <FaPencilAlt /> Edit Quiz
         </Link>
       </div>
     </div>
