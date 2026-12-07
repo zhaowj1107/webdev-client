@@ -30,3 +30,28 @@ export const signout = async () => {
   const response = await axiosWithCredentials.post(`${USERS_API}/signout`);
   return response.data;
 };
+
+// Users (§6.2.6): list with optional ?role= and ?name= filters, plus CRUD
+export const findUsers = async (role = "", name = "") => {
+  const params = new URLSearchParams();
+  if (role) params.set("role", role);
+  if (name) params.set("name", name);
+  const query = params.toString();
+  const response = await axiosWithCredentials.get(query ? `${USERS_API}?${query}` : USERS_API);
+  return response.data as User[];
+};
+
+export const findUserById = async (userId: string) => {
+  const response = await axiosWithCredentials.get(`${USERS_API}/${userId}`);
+  return response.data as User;
+};
+
+export const createUser = async (user: Partial<User>) => {
+  const response = await axiosWithCredentials.post(USERS_API, user);
+  return response.data as User;
+};
+
+export const deleteUser = async (userId: string) => {
+  const response = await axiosWithCredentials.delete(`${USERS_API}/${userId}`);
+  return response.data;
+};

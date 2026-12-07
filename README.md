@@ -1,4 +1,4 @@
-# CS5610 — Kambaz (A1 – A5)
+# CS5610 — Kambaz (A1 – A6)
 
 Weijian Zhao
 
@@ -7,6 +7,7 @@ Weijian Zhao
 - **A3** (branch `a3`): Lab 3 JavaScript and component samples, plus Kambaz driven by the JSON files in `app/(kambaz)/database` (Chapter 3).
 - **A4** (branch `a4`): Lab 4 events, state, React Context, Zustand, and Redux samples, plus a stateful Kambaz (Zustand stores + account context) (Chapter 4).
 - **A5** (branch `a5`): Lab 5 HTTP/REST samples against the Node server, Next.js route handlers, and Kambaz reading and writing through the server API (Chapter 5). Server repo: [webdev-server](https://github.com/zhaowj1107/webdev-server).
+- **A6** (branch `ch6`): Lab 6 MongoDB demos and Kambaz data persisted in MongoDB through the server's Mongoose models (Chapter 6).
 
 ## Running
 
@@ -37,6 +38,7 @@ npm run build    # production build (make sure it passes before submitting)
 | `/labs/lab4/url-encoding/path-params/[a]/[b]` | Sum from path parameters, e.g. `/labs/lab4/url-encoding/path-params/7/8` → 15 |
 | `/labs/lab4/hooks` | Custom hooks: useWindowSize, useToggle, useLocalStorage, useProfileForm |
 | `/labs/lab5` | Lab 5: environment variable, path/query parameters, remote objects and arrays (links to the Node server), axios on click/on load, async objects and todos CRUD, Next.js route handlers |
+| `/labs/lab6` | Lab 6: MongoDB connection status, todos CRUD (Mongoose), users with role / name filters |
 | `/api/lab5/hello` | Next.js route handler → `{ "message": "Hello from Lab 5 API!" }` |
 | `/api/lab5/calculator?a=10&b=5&operation=add` | Next.js route handler → `{ a, b, operation, result }` (add/subtract/multiply/divide) |
 | `/account/signin`, `/signup`, `/profile` | Account screens, with Account Navigation on the left |
@@ -45,7 +47,8 @@ npm run build    # production build (make sure it passes before submitting)
 | `/courses/[cid]/modules` | Module list with + Module dialog and per-module edit (pencil) / delete (trash) |
 | `/courses/[cid]/assignments` | Assignments list; + Assignment opens `/assignments/new`; trash icon deletes |
 | `/courses/[cid]/assignments/[aid]` | Assignment Editor; Save adds or updates in the store |
-| `/courses/[cid]/people/table` | Users enrolled in that course (`users.json` + `enrollments.json`) |
+| `/courses/[cid]/people/table` | Users enrolled in that course (`GET /api/courses/:cid/users`) |
+| `/account/users` | ADMIN only: all users, filter by role / name, add, edit, delete |
 | `/courses/[cid]/piazza`, `zoom`, `quizzes`, `grades` | Placeholder pages |
 | `/calendar`, `/inbox`, and any other missing page | `app/not-found.tsx`, with a link back to the Dashboard |
 
@@ -79,5 +82,11 @@ npm run build    # production build (make sure it passes before submitting)
 - `NEXT_PUBLIC_HTTP_SERVER` is the server origin. Locally it is in `.env.development`; on Vercel set it under Project → Settings → Environment Variables (no trailing slash) and redeploy. `next build` does not read `.env.development`.
 - `Session.tsx` calls `GET /api/users/profile` on load, so a signed-in user survives a refresh (cookie `connect.sid`, sent with `withCredentials`).
 - Signed out the Dashboard shows all courses (`GET /api/courses`); signed in it shows `GET /api/users/current/courses`, and **Enrollments** lists all courses with Enroll / Unenroll.
-- The People table still reads the local JSON (optional §5.4.9).
-- The server keeps data in memory, so it resets whenever Render restarts or sleeps.
+- A5 server kept data in memory; from A6 on it is stored in MongoDB.
+
+## Database notes (A6)
+
+- The `ch6` server stores courses, modules, assignments, users, and enrollments in MongoDB (local `mongodb://127.0.0.1:27017/kambaz`, Atlas when deployed). Data survives refreshes and server restarts.
+- Lab 6 talks to `/lab6/status` and `/lab6/todos` on the server.
+- Admin account: `nick_fury` / `fury123` (role ADMIN) shows **Users** in Account Navigation.
+- On Vercel, give the `ch6` branch its own Preview value of `NEXT_PUBLIC_HTTP_SERVER` (the new Render server) so the `a5` deployment keeps pointing at the A5 server.

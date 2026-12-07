@@ -3,12 +3,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import "../kambaz.css";
 import { useAccountContext } from "./AccountContext";
-const LABELS = { signin: "Signin", signup: "Signup", profile: "Profile" } as const;
+const LABELS = {
+  signin: "Signin",
+  signup: "Signup",
+  profile: "Profile",
+  users: "Users",
+} as const;
+type Segment = keyof typeof LABELS;
 export default function AccountNavigation() {
   const { currentUser } = useAccountContext();
-  const links = currentUser
-    ? (["profile"] as const)
-    : (["signin", "signup"] as const);
+  const links: Segment[] = currentUser
+    ? currentUser.role === "ADMIN"
+      ? ["profile", "users"]
+      : ["profile"]
+    : ["signin", "signup"];
   const pathname = usePathname() ?? "";
   return (
     <div id="wd-account-navigation" className="wd list-group rounded-none text-lg">

@@ -2,6 +2,7 @@ import axios from "axios";
 import type { Course } from "../store/coursesStore";
 import type { CourseModule } from "../store/modulesStore";
 import type { Assignment } from "../store/assignmentsStore";
+import type { User } from "../account/AccountContext";
 
 export const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
 const COURSES_API = `${HTTP_SERVER}/api/courses`;
@@ -38,6 +39,12 @@ export const enrollIntoCourse = async (courseId: string) => {
 };
 export const unenrollFromCourse = async (courseId: string) => {
   await axiosWithCredentials.delete(`${USERS_API}/current/courses/${courseId}`);
+};
+
+// People enrolled in a course (§6.4.3.5)
+export const findUsersForCourse = async (courseId: string) => {
+  const { data } = await axios.get(`${COURSES_API}/${courseId}/users`);
+  return data as User[];
 };
 
 // Modules (§5.4.6)
