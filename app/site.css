@@ -1,0 +1,49 @@
+/* Landing (/) and team (/team) pages live outside the Kambaz and Labs
+   layouts, and the root layout keeps Tailwind off (globals.css stays
+   commented out), so these pages load Tailwind themselves. */
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities);
+
+.wd-site {
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  color: #171717;
+  line-height: 1.5;
+}
+
+.wd-site h1,
+.wd-site h2 {
+  margin-top: 0;
+}
+
+.wd-site a {
+  color: #dc2626;
+}
+
+.wd-site a.wd-button {
+  text-decoration: none;
+}
+
+.wd-site a.wd-button-primary {
+  color: #ffffff;
+}
+
+.wd-site a.wd-button-secondary {
+  color: #171717;
+}
+
+.wd-site code {
+  background: #f5f5f5;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.wd-site table {
+  border-collapse: collapse;
+}

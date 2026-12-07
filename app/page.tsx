@@ -1,9 +1,10 @@
 import Link from "next/link";
+import "./site.css";
 
 // Landing page of the final project (submitted URL)
 export default function Landing() {
   return (
-    <main id="wd-landing" className="mx-auto max-w-3xl px-4 py-12 font-sans">
+    <main id="wd-landing" className="wd-site mx-auto max-w-3xl px-4 py-12">
       <p className="mb-2 text-sm font-semibold tracking-wide text-red-600 uppercase">
         CS5610 Web Development · Final Project
       </p>
@@ -18,21 +19,21 @@ export default function Landing() {
         <Link
           id="wd-landing-team-link"
           href="/team"
-          className="rounded bg-red-600 px-5 py-2.5 font-medium text-white no-underline"
+          className="wd-button wd-button-primary inline-block rounded bg-red-600 px-5 py-2.5 font-medium"
         >
           Team &amp; repositories
         </Link>
         <Link
           id="wd-landing-kambaz-link"
           href="/account/signin"
-          className="rounded border border-neutral-300 px-5 py-2.5 font-medium text-neutral-900 no-underline"
+          className="wd-button wd-button-secondary inline-block rounded border border-solid border-neutral-300 px-5 py-2.5 font-medium"
         >
           Open Kambaz
         </Link>
         <Link
           id="wd-landing-labs-link"
           href="/labs"
-          className="rounded border border-neutral-300 px-5 py-2.5 font-medium text-neutral-900 no-underline"
+          className="wd-button wd-button-secondary inline-block rounded border border-solid border-neutral-300 px-5 py-2.5 font-medium"
         >
           Labs
         </Link>
