@@ -93,7 +93,7 @@ npm run build    # production build (make sure it passes before submitting)
 
 ## Final project: Kambaz Quizzes (branch `project`)
 
-Landing page `/` → **Team & repositories** (`/team`): team names and sections, links to this repo and to [webdev-server](https://github.com/zhaowj1107/webdev-server/tree/project).
+Landing page `/` → **Team & repositories** (`/team`): team name DZ, member names and sections, links to this repo and to [webdev-server](https://github.com/zhaowj1107/webdev-server/tree/project).
 
 | URL | Who | Content |
 | --- | --- | --- |
